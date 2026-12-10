@@ -1,0 +1,51 @@
+name: Verify API
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: financeiro
+          POSTGRES_USER: financeiro
+          POSTGRES_PASSWORD: financeiro
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U financeiro -d financeiro"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SPRING_PROFILES_ACTIVE: render
+      JDBC_DATABASE_URL: jdbc:postgresql://localhost:5432/financeiro
+      DATABASE_USERNAME: financeiro
+      DATABASE_PASSWORD: financeiro
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn --batch-mode --no-transfer-progress verify
+      - name: Verify registration, login and persistence
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          java -jar target/financeiro-0.0.1-SNAPSHOT.jar > /tmp/financeapp.log 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 25 --retry-connrefused --retry-delay 2 http://localhost:8080/health
+          base=http://localhost:8080/api
+          credentials='{"email":"verify@example.test","senha":"financeapp-ci-password"}'
+          register=$(jq -c '. + {nome:"Conta CI"}' <<< "$credentials")
+          curl -fsS -H 'Content-Type: application/json' -d "$register" "$base/auth/register" | jq -e '(.token | length) > 0' >/dev/null
+          token=$(curl -fsS -H 'Content-Type: application/json' -d "$credentials" "$base/auth/login" | jq -er '.token')
+          curl -fsS -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+            -d '{"descricao":"Receita CI","valor":80,"tipo":"RECEITA","categoria":"Teste","data":"2026-05-01"}' "$base/transacoes" >/dev/null
+          curl -fsS -H "Authorization: Bearer $token" "$base/transacoes/resumo" | jq -e '.saldo == 80'
+      - name: Print application logs on failure
+        if: failure()
+        run: test ! -f /tmp/financeapp.log || cat /tmp/financeapp.log
