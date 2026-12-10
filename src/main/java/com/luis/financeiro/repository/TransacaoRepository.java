@@ -7,8 +7,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
+    Optional<Transacao> findByIdAndUsuarioId(Long id, Long usuarioId);
     List<Transacao> findByUsuarioId(Long usuarioId);
     List<Transacao> findByUsuarioIdAndTipo(Long usuarioId, TipoTransacao tipo);
 

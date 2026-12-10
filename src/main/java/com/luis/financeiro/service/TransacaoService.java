@@ -7,7 +7,10 @@ import com.luis.financeiro.model.TipoTransacao;
 import com.luis.financeiro.model.Usuario;
 import com.luis.financeiro.repository.TransacaoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -33,13 +36,14 @@ public class TransacaoService {
         return transacaoRepository.findByUsuarioId(usuarioId);
     }
 
-    public Transacao buscarPorId(Long id) {
-        return transacaoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Transação não encontrada!"));
+    private Transacao buscarPorId(Long id, Long usuarioId) {
+        return transacaoRepository.findByIdAndUsuarioId(id, usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transação não encontrada"));
     }
 
-    public Transacao atualizar(Long id, TransacaoRequest request) {
-        Transacao transacao = buscarPorId(id);
+    @Transactional
+    public Transacao atualizar(Long id, Long usuarioId, TransacaoRequest request) {
+        Transacao transacao = buscarPorId(id, usuarioId);
         transacao.setDescricao(request.getDescricao());
         transacao.setValor(request.getValor());
         transacao.setData(request.getData());
@@ -48,8 +52,9 @@ public class TransacaoService {
         return transacaoRepository.save(transacao);
     }
 
-    public void deletar(Long id) {
-        transacaoRepository.deleteById(id);
+    @Transactional
+    public void deletar(Long id, Long usuarioId) {
+        transacaoRepository.delete(buscarPorId(id, usuarioId));
     }
 
     public ResumoResponse resumo(Long usuarioId) {

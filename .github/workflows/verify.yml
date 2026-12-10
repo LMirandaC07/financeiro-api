@@ -43,9 +43,14 @@ jobs:
           register=$(jq -c '. + {nome:"Conta CI"}' <<< "$credentials")
           curl -fsS -H 'Content-Type: application/json' -d "$register" "$base/auth/register" | jq -e '(.token | length) > 0' >/dev/null
           token=$(curl -fsS -H 'Content-Type: application/json' -d "$credentials" "$base/auth/login" | jq -er '.token')
-          curl -fsS -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
-            -d '{"descricao":"Receita CI","valor":80,"tipo":"RECEITA","categoria":"Teste","data":"2026-05-01"}' "$base/transacoes" >/dev/null
+          transaction='{"descricao":"Receita CI","valor":80,"tipo":"RECEITA","categoria":"Teste","data":"2026-05-01"}'
+          id=$(curl -fsS -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+            -d "$transaction" "$base/transacoes" | jq -er '.id')
           curl -fsS -H "Authorization: Bearer $token" "$base/transacoes/resumo" | jq -e '.saldo == 80'
+          curl -fsS -X PUT -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+            -d "$(jq -c '.valor = 100' <<< "$transaction")" "$base/transacoes/$id" | jq -e '.valor == 100'
+          curl -fsS -X DELETE -H "Authorization: Bearer $token" "$base/transacoes/$id" >/dev/null
+          curl -fsS -H "Authorization: Bearer $token" "$base/transacoes/resumo" | jq -e '.saldo == 0'
       - name: Print application logs on failure
         if: failure()
         run: test ! -f /tmp/financeapp.log || cat /tmp/financeapp.log

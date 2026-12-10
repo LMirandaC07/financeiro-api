@@ -51,13 +51,16 @@ public class TransacaoController {
     public ResponseEntity<?> atualizar(@RequestHeader("Authorization") String authHeader,
                                        @PathVariable Long id,
                                        @RequestBody TransacaoRequest request) {
-        Transacao transacao = transacaoService.atualizar(id, request);
+        Usuario usuario = getUsuarioDoToken(authHeader);
+        Transacao transacao = transacaoService.atualizar(id, usuario.getId(), request);
         return ResponseEntity.ok(transacao);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deletar(@PathVariable Long id) {
-        transacaoService.deletar(id);
+    public ResponseEntity<?> deletar(@RequestHeader("Authorization") String authHeader,
+                                     @PathVariable Long id) {
+        Usuario usuario = getUsuarioDoToken(authHeader);
+        transacaoService.deletar(id, usuario.getId());
         return ResponseEntity.ok(Map.of("mensagem", "Transação deletada!"));
     }
 
