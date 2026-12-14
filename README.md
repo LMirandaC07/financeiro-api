@@ -1,8 +1,12 @@
-# 💰 FinanceApp — API REST
+# FinanceApp — API REST
 
-API REST completa para gerenciamento de finanças pessoais, desenvolvida com **Java 21** e **Spring Boot 3**.
+API REST para controle financeiro pessoal. Oferece autenticação com JWT, registro de receitas e despesas e um resumo financeiro por usuário.
 
-## 🚀 Tecnologias
+![Java 21](https://img.shields.io/badge/Java%2021-26364A?style=flat-square&logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-26364A?style=flat-square&logo=springboot&logoColor=white) ![Spring Security](https://img.shields.io/badge/Spring%20Security-26364A?style=flat-square&logo=springsecurity&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL-26364A?style=flat-square&logo=mysql&logoColor=white)
+
+[Front-end](https://github.com/LMirandaC07/financeiro-front)
+
+## Tecnologias
 
 - **Java 21**
 - **Spring Boot 3.5**
@@ -13,17 +17,17 @@ API REST completa para gerenciamento de finanças pessoais, desenvolvida com **J
 - **Maven** — gerenciamento de dependências
 - **Lombok** — redução de boilerplate
 
-## ✨ Funcionalidades
+## Funcionalidades
 
-- ✅ Cadastro e autenticação de usuários com senha criptografada (BCrypt)
-- ✅ Geração e validação de tokens JWT
-- ✅ CRUD completo de transações financeiras
-- ✅ Categorização de receitas e despesas
-- ✅ Resumo financeiro: total de receitas, despesas e saldo
-- ✅ Filtro de transações por tipo
-- ✅ Rotas protegidas com autenticação via Bearer Token
+- Cadastro e autenticação de usuários com senha protegida com hash BCrypt
+- Geração e validação de tokens JWT
+- CRUD completo de transações financeiras
+- Categorização de receitas e despesas
+- Resumo financeiro: total de receitas, despesas e saldo
+- Filtro de transações por tipo
+- Rotas protegidas com autenticação via Bearer Token
 
-## 📐 Arquitetura
+## Arquitetura
 
 O projeto segue o padrão de camadas MVC:
 
@@ -41,7 +45,7 @@ src/
 └── security/         # JWT, Filtros e configuração do Spring Security
 ```
 
-## 🔐 Autenticação
+## Autenticação
 
 A API utiliza **JWT (JSON Web Token)** para autenticação stateless:
 
@@ -52,7 +56,7 @@ A API utiliza **JWT (JSON Web Token)** para autenticação stateless:
 Authorization: Bearer {token}
 ```
 
-## 📡 Endpoints
+## Endpoints
 
 ### Autenticação
 | Método | Rota | Descrição |
@@ -70,9 +74,10 @@ Authorization: Bearer {token}
 | GET | `/api/transacoes/resumo` | Resumo financeiro (receitas, despesas, saldo) |
 
 ### Exemplo de requisição — Criar transação
-```json
+```http
 POST /api/transacoes
 Authorization: Bearer {token}
+Content-Type: application/json
 
 {
   "descricao": "Salário",
@@ -92,7 +97,7 @@ Authorization: Bearer {token}
 }
 ```
 
-## ⚙️ Como rodar localmente
+## Como rodar localmente
 
 ### Pré-requisitos
 - Java 21+
@@ -126,14 +131,14 @@ mvn spring-boot:run
 
 A API estará disponível em `http://localhost:8080`
 
-## 🌐 Deploy
+## Deploy
 
 A API está deployada no **Railway**:
 ```
 https://financeiro-api-production-aa9b.up.railway.app
 ```
 
-## 🔗 Front-end
+## Front-end
 
 O front-end desta API está disponível em:
 - Repositório: [financeiro-front](https://github.com/LMirandaC07/financeiro-front)
